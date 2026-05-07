@@ -1,0 +1,4 @@
+{
+  "desc": "Sitemap for demo",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

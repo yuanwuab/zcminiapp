@@ -1,0 +1,17 @@
+{
+  "description": "試験対策アプリ - ローカルデモ",
+  "miniprogramRoot": "./",
+  "appid": "touristappid",
+  "projectname": "testapp-demo",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "useCompilerPlugins": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.4.0"
+}

@@ -1,0 +1,42 @@
+<view wx:if="{{exam}}">
+  <view class="header">
+    <view class="title">{{exam.title}}</view>
+    <view class="meta">
+      <text class="tag" wx:if="{{exam.status === 1}}">募集予定</text>
+      <text class="tag" wx:if="{{exam.status === 2}}">募集中</text>
+      <text class="tag warn" wx:if="{{exam.status === 3}}">締切</text>
+      <text class="tag gray" wx:if="{{exam.status === 4}}">終了</text>
+      <text class="muted">フォロー {{exam.follow_count}}</text>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{tab === 'info' ? 'active' : ''}}" bindtap="setTab" data-tab="info">情報</view>
+    <view class="tab {{tab === 'schedule' ? 'active' : ''}}" bindtap="setTab" data-tab="schedule">スケジュール</view>
+  </view>
+
+  <view wx:if="{{tab === 'info'}}" class="card">
+    <view class="muted">主催: {{exam.publisher || '-'}}</view>
+    <view class="content">
+      <text>{{exam.summary}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{tab === 'schedule'}}" class="card">
+    <view wx:if="{{schedules.length === 0}}" class="muted">スケジュール未登録</view>
+    <view class="schedule-item" wx:for="{{schedules}}" wx:key="event_type">
+      <view class="schedule-dot"></view>
+      <view class="schedule-body">
+        <view class="schedule-title">{{item.event_title}}</view>
+        <view class="muted">{{item.start_at}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="btn outline" bindtap="toggleFollow">
+      {{exam.is_followed ? '✓ フォロー中' : '+ フォロー'}}
+    </view>
+    <view class="btn" bindtap="goPractice">演習を始める</view>
+  </view>
+</view>

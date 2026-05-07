@@ -1,0 +1,156 @@
+{
+  "categories": [
+    { "id": 1, "name": "国考" },
+    { "id": 2, "name": "省考" },
+    { "id": 3, "name": "事業単位" },
+    { "id": 4, "name": "教師" },
+    { "id": 5, "name": "医療" }
+  ],
+  "exams": [
+    {
+      "id": 1,
+      "category_id": 1,
+      "title": "2026年度 中央機関公務員試験",
+      "year": 2026,
+      "status": 2,
+      "summary": "招聘人数約3.97万人。前年比5%増。",
+      "follow_count": 12480,
+      "cover_image": "",
+      "is_followed": false
+    },
+    {
+      "id": 2,
+      "category_id": 2,
+      "title": "2026年度 広東省公務員試験",
+      "year": 2026,
+      "status": 2,
+      "summary": "広東省全21地市、合計1.2万人を招聘。",
+      "follow_count": 8520,
+      "cover_image": "",
+      "is_followed": false
+    },
+    {
+      "id": 3,
+      "category_id": 3,
+      "title": "2026年度 上海市事業単位招聘",
+      "year": 2026,
+      "status": 1,
+      "summary": "市直属事業単位180余り、招聘総数3000人。",
+      "follow_count": 3210,
+      "cover_image": "",
+      "is_followed": false
+    },
+    {
+      "id": 4,
+      "category_id": 4,
+      "title": "2026年度 江蘇省特崗教師招聘",
+      "year": 2026,
+      "status": 1,
+      "summary": "小学・中学教師、合計5000名。",
+      "follow_count": 2150,
+      "cover_image": "",
+      "is_followed": false
+    },
+    {
+      "id": 5,
+      "category_id": 1,
+      "title": "2025年度 中央機関公務員試験(終了)",
+      "year": 2025,
+      "status": 4,
+      "summary": "招聘3.79万人、応募者約260万人。",
+      "follow_count": 0,
+      "cover_image": "",
+      "is_followed": false
+    }
+  ],
+  "schedules": {
+    "1": [
+      { "event_type": "announcement", "event_title": "公告発表", "start_at": "2025-10-14 10:00" },
+      { "event_type": "apply_start",  "event_title": "報名開始", "start_at": "2025-10-15 08:00" },
+      { "event_type": "apply_end",    "event_title": "報名締切", "start_at": "2025-10-24 18:00" },
+      { "event_type": "exam_date",    "event_title": "筆記試験", "start_at": "2025-11-30 09:00" },
+      { "event_type": "result_date",  "event_title": "成績発表", "start_at": "2026-01-15 10:00" }
+    ],
+    "2": [
+      { "event_type": "announcement", "event_title": "公告発表", "start_at": "2026-01-20 09:00" },
+      { "event_type": "apply_start",  "event_title": "報名開始", "start_at": "2026-02-01 09:00" },
+      { "event_type": "apply_end",    "event_title": "報名締切", "start_at": "2026-02-08 17:00" },
+      { "event_type": "exam_date",    "event_title": "筆記試験", "start_at": "2026-03-15 09:00" }
+    ],
+    "3": [
+      { "event_type": "announcement", "event_title": "公告発表", "start_at": "2026-04-01 09:00" },
+      { "event_type": "apply_start",  "event_title": "報名開始", "start_at": "2026-04-10 09:00" },
+      { "event_type": "apply_end",    "event_title": "報名締切", "start_at": "2026-04-20 17:00" },
+      { "event_type": "exam_date",    "event_title": "筆記試験", "start_at": "2026-05-25 09:00" }
+    ],
+    "4": [
+      { "event_type": "announcement", "event_title": "公告発表", "start_at": "2026-04-15 09:00" },
+      { "event_type": "apply_start",  "event_title": "報名開始", "start_at": "2026-05-01 09:00" },
+      { "event_type": "apply_end",    "event_title": "報名締切", "start_at": "2026-05-15 17:00" },
+      { "event_type": "exam_date",    "event_title": "筆記試験", "start_at": "2026-06-20 09:00" }
+    ],
+    "5": []
+  },
+  "questions": [
+    {
+      "id": 1,
+      "stem": "下列各句中、加点成语使用恰当的一句是:",
+      "options": [
+        { "key": "A", "content": "他做事一向粗心、文不加点。" },
+        { "key": "B", "content": "老师讲课信手拈来、引人入胜。" },
+        { "key": "C", "content": "这道题对他来说易如反掌。" },
+        { "key": "D", "content": "他对这件事不以为然、令人惊讶。" }
+      ],
+      "answer": ["B"],
+      "explanation": "「信手拈来」は文章を書く際に自由に語句を選ぶ意味で、B項が最適。"
+    },
+    {
+      "id": 2,
+      "stem": "某班共有学生50人、男生比女生多10人。男女各何人?",
+      "options": [
+        { "key": "A", "content": "男30、女20" },
+        { "key": "B", "content": "男25、女25" },
+        { "key": "C", "content": "男35、女15" },
+        { "key": "D", "content": "男28、女22" }
+      ],
+      "answer": ["A"],
+      "explanation": "男+女=50, 男-女=10, 男=30, 女=20"
+    },
+    {
+      "id": 3,
+      "stem": "中華人民共和国の現行憲法が制定された年は?",
+      "options": [
+        { "key": "A", "content": "1954年" },
+        { "key": "B", "content": "1975年" },
+        { "key": "C", "content": "1982年" },
+        { "key": "D", "content": "1999年" }
+      ],
+      "answer": ["C"],
+      "explanation": "現行憲法は1982年12月4日に第五届全国人大第五次会議で採択された。"
+    },
+    {
+      "id": 4,
+      "stem": "2025年某地区GDPは2000億元、同比成長8%。前年GDPは約何億元?",
+      "options": [
+        { "key": "A", "content": "1840億元" },
+        { "key": "B", "content": "1852億元" },
+        { "key": "C", "content": "1860億元" },
+        { "key": "D", "content": "1880億元" }
+      ],
+      "answer": ["B"],
+      "explanation": "2000 ÷ 1.08 ≈ 1851.85億元"
+    },
+    {
+      "id": 5,
+      "stem": "下列のうち行政行為に該当するものは?",
+      "options": [
+        { "key": "A", "content": "行政許可" },
+        { "key": "B", "content": "商品売買契約" },
+        { "key": "C", "content": "結婚登記" },
+        { "key": "D", "content": "遺言作成" }
+      ],
+      "answer": ["A"],
+      "explanation": "B/C/Dは民事行為。Aは典型的な行政行為。"
+    }
+  ]
+}

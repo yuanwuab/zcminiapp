@@ -1,0 +1,31 @@
+.search-bar {
+  background: #fff;
+  padding: 20rpx;
+}
+.search-input {
+  background: #f0f2f6;
+  border-radius: 40rpx;
+  padding: 16rpx 28rpx;
+  font-size: 26rpx;
+}
+.cat-bar {
+  white-space: nowrap;
+  background: #fff;
+  padding: 16rpx 12rpx;
+  border-bottom: 1rpx solid #eee;
+}
+.cat-chip {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  margin: 0 8rpx;
+  border-radius: 40rpx;
+  background: #f0f2f6;
+  font-size: 26rpx;
+}
+.cat-chip.active { background: #3478f6; color: #fff; }
+
+.exam-card { padding: 28rpx; }
+.exam-title { font-size: 30rpx; font-weight: 600; line-height: 1.4; }
+.exam-meta { margin: 16rpx 0; }
+.exam-summary { line-height: 1.6; }
+.empty { text-align: center; padding: 80rpx 0; }

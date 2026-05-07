@@ -1,0 +1,36 @@
+<view class="search-bar">
+  <input class="search-input" placeholder="試験名で検索" bindinput="onSearchInput" value="{{keyword}}" confirm-type="search" bindconfirm="loadExams" />
+</view>
+
+<scroll-view scroll-x class="cat-bar" enable-flex>
+  <view class="cat-chip {{selectedCat === 0 ? 'active' : ''}}" bindtap="selectCat" data-id="{{0}}">全部</view>
+  <view
+    class="cat-chip {{selectedCat === item.id ? 'active' : ''}}"
+    wx:for="{{categories}}"
+    wx:key="id"
+    bindtap="selectCat"
+    data-id="{{item.id}}"
+  >{{item.name}}</view>
+</scroll-view>
+
+<view wx:if="{{exams.length === 0}}" class="empty">
+  <text class="muted">該当する試験がありません</text>
+</view>
+
+<view
+  class="exam-card card"
+  wx:for="{{exams}}"
+  wx:key="id"
+  data-id="{{item.id}}"
+  bindtap="goDetail"
+>
+  <view class="exam-title">{{item.title}}</view>
+  <view class="exam-meta">
+    <text class="tag" wx:if="{{item.status === 1}}">募集予定</text>
+    <text class="tag" wx:if="{{item.status === 2}}">募集中</text>
+    <text class="tag warn" wx:if="{{item.status === 3}}">締切</text>
+    <text class="tag gray" wx:if="{{item.status === 4}}">終了</text>
+    <text class="muted">フォロー {{item.follow_count}}</text>
+  </view>
+  <view class="exam-summary muted">{{item.summary}}</view>
+</view>
