@@ -1,0 +1,49 @@
+<view class="hero">
+  <view class="hero-title">選好職位</view>
+  <view class="hero-sub">迈好上岸第一歩</view>
+</view>
+
+<view class="card">
+  <view class="title">試験種別を選ぶ</view>
+  <view class="cat-grid">
+    <view
+      class="cat-item {{selectedCat === item.id ? 'active' : ''}}"
+      wx:for="{{categories}}"
+      wx:key="id"
+      bindtap="selectCat"
+      data-id="{{item.id}}"
+    >{{item.name}}</view>
+  </view>
+  <view class="btn" bindtap="goExamList">開始選崗</view>
+</view>
+
+<view class="card stats">
+  <view class="stats-item">
+    <view class="stats-num">{{summary.follow_exam_count}}</view>
+    <view class="muted">フォロー試験</view>
+  </view>
+  <view class="stats-item">
+    <view class="stats-num">{{summary.total_answered}}</view>
+    <view class="muted">解答数</view>
+  </view>
+  <view class="stats-item">
+    <view class="stats-num">{{correctRatePercent}}%</view>
+    <view class="muted">正答率</view>
+  </view>
+  <view class="stats-item">
+    <view class="stats-num">{{summary.streak_days}}</view>
+    <view class="muted">連続日数</view>
+  </view>
+</view>
+
+<view class="card">
+  <view class="title">会員ステータス</view>
+  <view wx:if="{{membership.active}}" style="margin-top:16rpx">
+    <text class="tag">VIP会員</text>
+    <text class="muted">期限: {{membership.end_at}}</text>
+  </view>
+  <view wx:else style="margin-top:16rpx">
+    <text class="muted">未加入</text>
+    <view class="btn outline" bindtap="goPlans">会員プランを見る</view>
+  </view>
+</view>

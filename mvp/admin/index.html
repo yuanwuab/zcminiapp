@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>上岸通 Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif; background: #f4f6fa; color: #222; }
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .login-card { background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); width: 360px; }
+  .login-card h2 { margin: 0 0 20px; }
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  .sidebar { background: #1f2d3d; color: #fff; padding: 20px 0; }
+  .sidebar h3 { color: #fff; padding: 0 20px; margin: 0 0 20px; font-size: 18px; }
+  .menu-item { padding: 12px 20px; cursor: pointer; }
+  .menu-item:hover, .menu-item.active { background: #2d3e54; }
+  .menu-item.active { border-left: 3px solid #3478f6; }
+  .main { padding: 24px; overflow-y: auto; height: 100vh; }
+  .topbar { display: flex; justify-content: space-between; margin-bottom: 20px; }
+  .topbar h2 { margin: 0; }
+
+  .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
+  th { background: #fafbfc; font-weight: 600; }
+
+  input, select, textarea { padding: 8px 10px; border: 1px solid #d4d8dd; border-radius: 4px; font-size: 14px; width: 100%; }
+  textarea { min-height: 80px; resize: vertical; font-family: inherit; }
+  label { display: block; margin: 12px 0 4px; font-size: 13px; color: #555; }
+
+  .btn { padding: 8px 16px; background: #3478f6; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  .btn:hover { background: #2563d2; }
+  .btn.secondary { background: #6c757d; }
+  .btn.danger { background: #f25656; }
+  .btn.small { padding: 4px 12px; font-size: 12px; }
+  .btn.outline { background: #fff; color: #3478f6; border: 1px solid #3478f6; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 20px; }
+  .stat-card { background: #fff; padding: 20px; border-radius: 8px; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 700; color: #3478f6; }
+  .stat-label { color: #888; font-size: 13px; }
+
+  .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
+  .modal { background: #fff; border-radius: 8px; padding: 24px; min-width: 600px; max-width: 800px; max-height: 90vh; overflow-y: auto; }
+  .modal h3 { margin-top: 0; }
+  .modal-actions { text-align: right; margin-top: 20px; }
+  .modal-actions .btn { margin-left: 8px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; background: #eaf1ff; color: #3478f6; }
+  .pill.warn { background: #fff3e6; color: #f59a23; }
+  .pill.gray { background: #eee; color: #888; }
+  .pill.green { background: #e6f7ee; color: #2ec27a; }
+
+  .schedule-row { display: grid; grid-template-columns: 1fr 1fr 1fr 80px; gap: 8px; margin-bottom: 8px; }
+  .option-row { display: grid; grid-template-columns: 60px 1fr 80px; gap: 8px; margin-bottom: 8px; align-items: center; }
+
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+  .toolbar input, .toolbar select { width: auto; }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script type="module">
+import { createApp, ref, reactive, computed, onMounted } from 'https://unpkg.com/vue@3.4.27/dist/vue.esm-browser.prod.js';
+
+const API = 'http://localhost:3000/api/v1';
+
+async function api(path, opts = {}) {
+  const token = localStorage.getItem('admin_token') || '';
+  const r = await fetch(API + path, {
+    method: opts.method || 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: token ? 'Bearer ' + token : ''
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const data = await r.json();
+  if (data.code !== 0) throw new Error(data.message);
+  return data.data;
+}
+
+const App = {
+  setup() {
+    const loggedIn = ref(!!localStorage.getItem('admin_token'));
+    const username = ref('admin');
+    const password = ref('admin123');
+    const loginErr = ref('');
+
+    async function doLogin() {
+      try {
+        const res = await api('/auth/admin/login', { method: 'POST', body: { username: username.value, password: password.value } });
+        localStorage.setItem('admin_token', res.access_token);
+        localStorage.setItem('admin_info', JSON.stringify(res.admin));
+        loggedIn.value = true;
+        loginErr.value = '';
+      } catch (e) { loginErr.value = e.message; }
+    }
+    function logout() {
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('admin_info');
+      loggedIn.value = false;
+    }
+
+    const menu = ref('dashboard');
+
+    // Dashboard
+    const stats = ref({});
+    async function loadStats() { try { stats.value = await api('/admin/stats'); } catch(e){} }
+
+    // Categories
+    const categories = ref([]);
+    async function loadCategories() { categories.value = (await api('/admin/categories')).list; }
+
+    // Exams
+    const exams = ref([]);
+    const examSearch = ref('');
+    const examEditOpen = ref(false);
+    const editingExam = ref({});
+    async function loadExams() {
+      const q = examSearch.value ? '?keyword=' + encodeURIComponent(examSearch.value) : '';
+      exams.value = (await api('/admin/exams' + q)).list;
+    }
+    async function newExam() {
+      editingExam.value = { category_id: categories.value[0]?.id || 1, title: '', year: new Date().getFullYear(), status: 1, summary: '', content: '', is_member_only: 0, published: 1, schedules: [] };
+      examEditOpen.value = true;
+    }
+    async function editExam(id) {
+      editingExam.value = await api('/admin/exams/' + id);
+      examEditOpen.value = true;
+    }
+    async function saveExam() {
+      const e = editingExam.value;
+      if (!e.title) return alert('タイトル必須');
+      let id = e.id;
+      if (id) await api('/admin/exams/' + id, { method: 'PUT', body: e });
+      else id = (await api('/admin/exams', { method: 'POST', body: e })).id;
+      await api('/admin/exams/' + id + '/schedules', { method: 'PUT', body: { list: e.schedules || [] } });
+      examEditOpen.value = false;
+      await loadExams();
+    }
+    async function deleteExam(id) {
+      if (!confirm('削除しますか?')) return;
+      await api('/admin/exams/' + id, { method: 'DELETE' });
+      await loadExams();
+    }
+    function addSchedule() {
+      if (!editingExam.value.schedules) editingExam.value.schedules = [];
+      editingExam.value.schedules.push({ event_type: 'apply_start', event_title: '報名開始', start_at: '', sort_order: editingExam.value.schedules.length + 1 });
+    }
+    function removeSchedule(i) { editingExam.value.schedules.splice(i, 1); }
+
+    // Questions
+    const questions = ref([]);
+    const questionSearch = ref('');
+    const questionExamId = ref('');
+    const qEditOpen = ref(false);
+    const editingQ = ref({});
+    async function loadQuestions() {
+      let q = '?';
+      if (questionSearch.value) q += 'keyword=' + encodeURIComponent(questionSearch.value) + '&';
+      if (questionExamId.value) q += 'exam_id=' + questionExamId.value;
+      questions.value = (await api('/admin/questions' + q)).list;
+    }
+    function newQuestion() {
+      editingQ.value = {
+        exam_id: '', type: 'single', stem: '', explanation: '', difficulty: 1,
+        options: [{ key: 'A', content: '' },{ key: 'B', content: '' },{ key: 'C', content: '' },{ key: 'D', content: '' }],
+        answer: []
+      };
+      qEditOpen.value = true;
+    }
+    async function editQuestion(id) {
+      editingQ.value = await api('/admin/questions/' + id);
+      qEditOpen.value = true;
+    }
+    async function saveQuestion() {
+      const q = editingQ.value;
+      if (!q.stem) return alert('問題文必須');
+      if (q.id) await api('/admin/questions/' + q.id, { method: 'PUT', body: q });
+      else await api('/admin/questions', { method: 'POST', body: q });
+      qEditOpen.value = false;
+      await loadQuestions();
+    }
+    async function deleteQuestion(id) {
+      if (!confirm('削除しますか?')) return;
+      await api('/admin/questions/' + id, { method: 'DELETE' });
+      await loadQuestions();
+    }
+    function addOption() {
+      const next = String.fromCharCode(65 + editingQ.value.options.length);
+      editingQ.value.options.push({ key: next, content: '' });
+    }
+    function removeOption(i) { editingQ.value.options.splice(i, 1); }
+    function toggleAnswer(key) {
+      const ans = editingQ.value.answer;
+      const idx = ans.indexOf(key);
+      if (idx >= 0) ans.splice(idx, 1);
+      else {
+        if (editingQ.value.type === 'single' || editingQ.value.type === 'judge') {
+          editingQ.value.answer = [key];
+        } else {
+          ans.push(key);
+        }
+      }
+    }
+
+    // Plans
+    const plans = ref([]);
+    async function loadPlans() { plans.value = (await api('/admin/plans')).list; }
+
+    // Users
+    const users = ref([]);
+    async function loadUsers() { users.value = (await api('/admin/users')).list; }
+
+    // Orders
+    const orders = ref([]);
+    async function loadOrders() { orders.value = (await api('/admin/orders')).list; }
+
+    function selectMenu(m) {
+      menu.value = m;
+      if (m === 'dashboard') loadStats();
+      if (m === 'exams') { loadCategories(); loadExams(); }
+      if (m === 'questions') { loadCategories(); loadExams(); loadQuestions(); }
+      if (m === 'plans') loadPlans();
+      if (m === 'users') loadUsers();
+      if (m === 'orders') loadOrders();
+      if (m === 'categories') loadCategories();
+    }
+
+    // Categories editor
+    const newCatName = ref('');
+    async function addCategory() {
+      if (!newCatName.value) return;
+      await api('/admin/categories', { method: 'POST', body: { name: newCatName.value, sort_order: categories.value.length + 1 } });
+      newCatName.value = '';
+      await loadCategories();
+    }
+    async function deleteCategory(id) {
+      if (!confirm('削除しますか?')) return;
+      await api('/admin/categories/' + id, { method: 'DELETE' });
+      await loadCategories();
+    }
+
+    onMounted(() => {
+      if (loggedIn.value) selectMenu('dashboard');
+    });
+
+    function fmtPrice(c) { return '¥' + (c / 100).toFixed(2); }
+    function statusLabel(s) { return ['', '予定', '募集中', '締切', '終了'][s] || '-'; }
+
+    return {
+      loggedIn, username, password, doLogin, logout, loginErr,
+      menu, selectMenu,
+      stats,
+      categories, newCatName, addCategory, deleteCategory,
+      exams, examSearch, loadExams, newExam, editExam, saveExam, deleteExam, examEditOpen, editingExam, addSchedule, removeSchedule,
+      questions, questionSearch, questionExamId, loadQuestions, newQuestion, editQuestion, saveQuestion, deleteQuestion,
+      qEditOpen, editingQ, addOption, removeOption, toggleAnswer,
+      plans, users, orders,
+      fmtPrice, statusLabel
+    };
+  },
+  template: `
+  <div v-if="!loggedIn" class="login-wrap">
+    <div class="login-card">
+      <h2>上岸通 Admin</h2>
+      <label>ユーザー名</label>
+      <input v-model="username" />
+      <label>パスワード</label>
+      <input type="password" v-model="password" @keyup.enter="doLogin" />
+      <div style="color:#f25656;margin-top:8px;font-size:12px;" v-if="loginErr">{{ loginErr }}</div>
+      <div style="margin-top:20px;"><button class="btn" style="width:100%;" @click="doLogin">ログイン</button></div>
+      <div style="color:#999;font-size:12px;margin-top:12px;">デフォルト: admin / admin123</div>
+    </div>
+  </div>
+
+  <div v-else class="layout">
+    <div class="sidebar">
+      <h3>上岸通 Admin</h3>
+      <div class="menu-item" :class="{active:menu==='dashboard'}"  @click="selectMenu('dashboard')">📊 ダッシュボード</div>
+      <div class="menu-item" :class="{active:menu==='categories'}" @click="selectMenu('categories')">📁 カテゴリ</div>
+      <div class="menu-item" :class="{active:menu==='exams'}"      @click="selectMenu('exams')">📝 試験管理</div>
+      <div class="menu-item" :class="{active:menu==='questions'}"  @click="selectMenu('questions')">❓ 問題管理</div>
+      <div class="menu-item" :class="{active:menu==='plans'}"      @click="selectMenu('plans')">💎 会員プラン</div>
+      <div class="menu-item" :class="{active:menu==='users'}"      @click="selectMenu('users')">👥 ユーザー</div>
+      <div class="menu-item" :class="{active:menu==='orders'}"     @click="selectMenu('orders')">💰 注文履歴</div>
+      <div style="position:absolute;bottom:20px;padding:0 20px;">
+        <button class="btn secondary small" @click="logout">ログアウト</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- Dashboard -->
+      <div v-if="menu==='dashboard'">
+        <div class="topbar"><h2>ダッシュボード</h2></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-num">{{ stats.user_count }}</div><div class="stat-label">ユーザー</div></div>
+          <div class="stat-card"><div class="stat-num">{{ stats.exam_count }}</div><div class="stat-label">試験</div></div>
+          <div class="stat-card"><div class="stat-num">{{ stats.question_count }}</div><div class="stat-label">問題</div></div>
+          <div class="stat-card"><div class="stat-num">{{ stats.session_count }}</div><div class="stat-label">演習</div></div>
+          <div class="stat-card"><div class="stat-num">{{ stats.paid_orders }}</div><div class="stat-label">有料注文</div></div>
+          <div class="stat-card"><div class="stat-num">{{ fmtPrice(stats.revenue_cents || 0) }}</div><div class="stat-label">売上</div></div>
+        </div>
+        <div class="card"><p style="color:#888;">ようこそ。左のメニューから各機能を操作してください。</p></div>
+      </div>
+
+      <!-- Categories -->
+      <div v-if="menu==='categories'">
+        <div class="topbar"><h2>カテゴリ管理</h2></div>
+        <div class="card">
+          <div class="toolbar">
+            <input v-model="newCatName" placeholder="新カテゴリ名" />
+            <button class="btn" @click="addCategory">追加</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>名前</th><th>順序</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr v-for="c in categories" :key="c.id">
+                <td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.sort_order }}</td>
+                <td><button class="btn small danger" @click="deleteCategory(c.id)">削除</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Exams -->
+      <div v-if="menu==='exams'">
+        <div class="topbar">
+          <h2>試験管理</h2>
+          <button class="btn" @click="newExam">+ 新規試験</button>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input v-model="examSearch" placeholder="タイトル検索" @keyup.enter="loadExams" style="flex:1;" />
+            <button class="btn outline" @click="loadExams">検索</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>タイトル</th><th>カテゴリ</th><th>年</th><th>状態</th><th>会員専用</th><th>公開</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr v-for="e in exams" :key="e.id">
+                <td>{{ e.id }}</td>
+                <td>{{ e.title }}</td>
+                <td>{{ e.category_name }}</td>
+                <td>{{ e.year }}</td>
+                <td><span class="pill">{{ statusLabel(e.status) }}</span></td>
+                <td>{{ e.is_member_only ? '✓' : '' }}</td>
+                <td>{{ e.published ? '✓' : '' }}</td>
+                <td>
+                  <button class="btn small" @click="editExam(e.id)">編集</button>
+                  <button class="btn small danger" @click="deleteExam(e.id)" style="margin-left:4px;">削除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Modal -->
+        <div v-if="examEditOpen" class="modal-mask" @click.self="examEditOpen=false">
+          <div class="modal">
+            <h3>{{ editingExam.id ? '試験編集' : '新規試験' }}</h3>
+            <label>タイトル</label>
+            <input v-model="editingExam.title" />
+            <div class="row">
+              <div>
+                <label>カテゴリ</label>
+                <select v-model.number="editingExam.category_id">
+                  <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+                </select>
+              </div>
+              <div>
+                <label>年</label>
+                <input type="number" v-model.number="editingExam.year" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label>状態</label>
+                <select v-model.number="editingExam.status">
+                  <option :value="1">予定</option><option :value="2">募集中</option><option :value="3">締切</option><option :value="4">終了</option>
+                </select>
+              </div>
+              <div>
+                <label>会員専用 / 公開</label>
+                <div style="padding:8px 0;">
+                  <label style="display:inline;"><input type="checkbox" :checked="editingExam.is_member_only" @change="editingExam.is_member_only = $event.target.checked ? 1 : 0" /> 会員専用</label>
+                  <label style="display:inline;margin-left:16px;"><input type="checkbox" :checked="editingExam.published" @change="editingExam.published = $event.target.checked ? 1 : 0" /> 公開</label>
+                </div>
+              </div>
+            </div>
+            <label>サマリ</label>
+            <textarea v-model="editingExam.summary"></textarea>
+            <label>本文 (HTML可)</label>
+            <textarea v-model="editingExam.content" style="min-height:120px;"></textarea>
+
+            <label>スケジュール</label>
+            <div v-for="(s, i) in editingExam.schedules" :key="i" class="schedule-row">
+              <select v-model="s.event_type">
+                <option value="announcement">公告発表</option>
+                <option value="apply_start">報名開始</option>
+                <option value="apply_end">報名締切</option>
+                <option value="exam_date">試験日</option>
+                <option value="result_date">成績発表</option>
+                <option value="other">その他</option>
+              </select>
+              <input v-model="s.event_title" placeholder="タイトル" />
+              <input v-model="s.start_at" placeholder="2026-04-15 09:00" />
+              <button class="btn small danger" @click="removeSchedule(i)">削除</button>
+            </div>
+            <button class="btn outline small" @click="addSchedule">+ スケジュール追加</button>
+
+            <div class="modal-actions">
+              <button class="btn secondary" @click="examEditOpen=false">キャンセル</button>
+              <button class="btn" @click="saveExam">保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions -->
+      <div v-if="menu==='questions'">
+        <div class="topbar">
+          <h2>問題管理</h2>
+          <button class="btn" @click="newQuestion">+ 新規問題</button>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <select v-model="questionExamId">
+              <option value="">全試験</option>
+              <option v-for="e in exams" :key="e.id" :value="e.id">{{ e.title }}</option>
+            </select>
+            <input v-model="questionSearch" placeholder="問題文検索" style="flex:1;" />
+            <button class="btn outline" @click="loadQuestions">検索</button>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>試験</th><th>タイプ</th><th>問題</th><th>難易度</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr v-for="q in questions" :key="q.id">
+                <td>{{ q.id }}</td>
+                <td>{{ q.exam_id }}</td>
+                <td>{{ q.type }}</td>
+                <td style="max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ q.stem }}</td>
+                <td>{{ q.difficulty }}</td>
+                <td>
+                  <button class="btn small" @click="editQuestion(q.id)">編集</button>
+                  <button class="btn small danger" @click="deleteQuestion(q.id)" style="margin-left:4px;">削除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="qEditOpen" class="modal-mask" @click.self="qEditOpen=false">
+          <div class="modal">
+            <h3>{{ editingQ.id ? '問題編集' : '新規問題' }}</h3>
+            <div class="row">
+              <div>
+                <label>関連試験</label>
+                <select v-model="editingQ.exam_id">
+                  <option value="">なし</option>
+                  <option v-for="e in exams" :key="e.id" :value="e.id">{{ e.title }}</option>
+                </select>
+              </div>
+              <div>
+                <label>タイプ</label>
+                <select v-model="editingQ.type">
+                  <option value="single">単選</option>
+                  <option value="multi">複選</option>
+                  <option value="judge">判断</option>
+                </select>
+              </div>
+            </div>
+            <label>問題文</label>
+            <textarea v-model="editingQ.stem"></textarea>
+
+            <label>選択肢 (正解を選択)</label>
+            <div v-for="(opt, i) in editingQ.options" :key="i" class="option-row">
+              <input v-model="opt.key" />
+              <input v-model="opt.content" />
+              <div>
+                <label style="margin:0;display:inline;">
+                  <input type="checkbox" :checked="editingQ.answer.includes(opt.key)" @change="toggleAnswer(opt.key)" /> 正解
+                </label>
+                <button class="btn small danger" @click="removeOption(i)" style="margin-left:8px;">×</button>
+              </div>
+            </div>
+            <button class="btn outline small" @click="addOption">+ 選択肢</button>
+
+            <label>解説</label>
+            <textarea v-model="editingQ.explanation"></textarea>
+
+            <label>難易度 (1-5)</label>
+            <input type="number" v-model.number="editingQ.difficulty" min="1" max="5" />
+
+            <div class="modal-actions">
+              <button class="btn secondary" @click="qEditOpen=false">キャンセル</button>
+              <button class="btn" @click="saveQuestion">保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plans -->
+      <div v-if="menu==='plans'">
+        <div class="topbar"><h2>会員プラン</h2></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>ID</th><th>コード</th><th>名前</th><th>期間</th><th>価格</th><th>定価</th><th>有効</th></tr></thead>
+            <tbody>
+              <tr v-for="p in plans" :key="p.id">
+                <td>{{ p.id }}</td><td>{{ p.code }}</td><td>{{ p.name }}</td>
+                <td>{{ p.duration_days }}日</td><td>{{ fmtPrice(p.price_cents) }}</td>
+                <td>{{ p.original_price_cents ? fmtPrice(p.original_price_cents) : '-' }}</td>
+                <td><span class="pill" :class="p.active ? 'green' : 'gray'">{{ p.active ? '有効' : '無効' }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="color:#888;font-size:12px;">※ MVPでは編集UIは省略。バックエンドAPI <code>PUT /admin/plans/:id</code> は実装済み。</p>
+        </div>
+      </div>
+
+      <!-- Users -->
+      <div v-if="menu==='users'">
+        <div class="topbar"><h2>ユーザー管理</h2></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>ID</th><th>ニックネーム</th><th>OpenID</th><th>携帯</th><th>演習回数</th><th>会員</th><th>登録日</th></tr></thead>
+            <tbody>
+              <tr v-for="u in users" :key="u.id">
+                <td>{{ u.id }}</td><td>{{ u.nickname }}</td>
+                <td style="font-family:monospace;font-size:12px;">{{ u.openid }}</td>
+                <td>{{ u.phone || '-' }}</td><td>{{ u.session_count }}</td>
+                <td><span v-if="u.active_plan" class="pill green">VIP {{ u.active_plan }}</span><span v-else class="pill gray">-</span></td>
+                <td>{{ u.created_at }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Orders -->
+      <div v-if="menu==='orders'">
+        <div class="topbar"><h2>注文履歴</h2></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>注文番号</th><th>ユーザー</th><th>プラン</th><th>金額</th><th>状態</th><th>作成</th><th>支払</th></tr></thead>
+            <tbody>
+              <tr v-for="o in orders" :key="o.id">
+                <td style="font-family:monospace;font-size:12px;">{{ o.order_no }}</td>
+                <td>{{ o.nickname }}</td><td>{{ o.plan_id }}</td>
+                <td>{{ fmtPrice(o.amount_cents) }}</td>
+                <td><span class="pill" :class="o.status==='paid' ? 'green' : 'warn'">{{ o.status }}</span></td>
+                <td>{{ o.created_at }}</td><td>{{ o.paid_at || '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  `
+};
+
+createApp(App).mount('#app');
+</script>
+</body>
+</html>

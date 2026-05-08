@@ -1,0 +1,5 @@
+.history-card { padding: 24rpx; }
+.history-head { display: flex; justify-content: space-between; margin-bottom: 12rpx; }
+.history-date { color: #888; font-size: 24rpx; }
+.history-result { margin: 12rpx 0; }
+.big { font-size: 48rpx; font-weight: 700; color: #3478f6; }

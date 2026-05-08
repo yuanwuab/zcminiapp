@@ -1,0 +1,40 @@
+<view class="profile">
+  <view class="avatar">{{(user.nickname || 'U').charAt(0)}}</view>
+  <view class="profile-body">
+    <view class="profile-name">{{user.nickname || 'ゲスト'}}</view>
+    <view class="profile-sub">
+      <text wx:if="{{user.membership.active}}" class="tag">VIP {{user.membership.plan}}</text>
+      <text wx:else class="muted">未加入</text>
+    </view>
+  </view>
+</view>
+
+<view class="card stats">
+  <view class="stats-item"><view class="stats-num">{{summary.follow_exam_count}}</view><view class="muted">フォロー</view></view>
+  <view class="stats-item"><view class="stats-num">{{summary.total_answered}}</view><view class="muted">解答数</view></view>
+  <view class="stats-item"><view class="stats-num">{{correctRatePercent}}%</view><view class="muted">正答率</view></view>
+  <view class="stats-item"><view class="stats-num">{{summary.today_answered}}</view><view class="muted">本日</view></view>
+</view>
+
+<view class="card menu">
+  <view class="menu-item" bindtap="goPlans">
+    <text>会員プラン</text>
+    <text class="arrow">›</text>
+  </view>
+  <view class="menu-item" bindtap="goHistory">
+    <text>演習履歴</text>
+    <text class="arrow">›</text>
+  </view>
+  <view class="menu-item" bindtap="goFollows">
+    <text>フォロー中の試験</text>
+    <text class="arrow">›</text>
+  </view>
+</view>
+
+<view class="card" wx:if="{{follows.length > 0}}">
+  <view class="title">フォロー中</view>
+  <view class="follow-item" wx:for="{{follows}}" wx:key="id" bindtap="goExam" data-id="{{item.id}}">
+    <view class="follow-title">{{item.title}}</view>
+    <view class="muted">{{item.summary}}</view>
+  </view>
+</view>

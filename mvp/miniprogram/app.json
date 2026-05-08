@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/exam-list/exam-list",
+    "pages/exam-detail/exam-detail",
+    "pages/practice/practice",
+    "pages/mypage/mypage",
+    "pages/plans/plans",
+    "pages/history/history"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#3478f6",
+    "navigationBarTitleText": "上岸通",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#3478f6",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/home/home",      "text": "首頁" },
+      { "pagePath": "pages/exam-list/exam-list", "text": "試験" },
+      { "pagePath": "pages/practice/practice",   "text": "演習" },
+      { "pagePath": "pages/mypage/mypage",       "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

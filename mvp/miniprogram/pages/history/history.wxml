@@ -1,0 +1,16 @@
+<view wx:if="{{list.length === 0}}" style="text-align:center;padding:80rpx 0;color:#999;">
+  まだ履歴がありません
+</view>
+
+<view class="history-card card" wx:for="{{list}}" wx:key="id">
+  <view class="history-head">
+    <text class="history-date">{{item.created_at}}</text>
+    <text wx:if="{{item.status === 'done'}}" class="tag">完了</text>
+    <text wx:else class="tag warn">中断</text>
+  </view>
+  <view class="history-result">
+    <text class="big">{{item.correct}}</text>
+    <text class="muted"> / {{item.total}} 問正解</text>
+  </view>
+  <view class="muted">正答率 {{item.correctRate}}%</view>
+</view>

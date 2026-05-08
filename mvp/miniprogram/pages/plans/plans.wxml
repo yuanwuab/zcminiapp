@@ -1,0 +1,27 @@
+<view class="card vip-status">
+  <view wx:if="{{me.active}}">
+    <view class="title">VIP会員 ({{me.membership.plan_code}})</view>
+    <view class="muted">期限: {{me.membership.end_at}}</view>
+  </view>
+  <view wx:else>
+    <view class="title">未加入</view>
+    <view class="muted">プランを選んで加入してください</view>
+  </view>
+</view>
+
+<view class="plan-card card" wx:for="{{plans}}" wx:key="id">
+  <view class="plan-name">{{item.name}}</view>
+  <view class="plan-price">
+    <text class="price">¥{{item.price_yuan}}</text>
+    <text class="orig-price" wx:if="{{item.original_price_yuan}}">¥{{item.original_price_yuan}}</text>
+  </view>
+  <view class="plan-duration muted">{{item.duration_days}}日間</view>
+  <view class="plan-benefits">
+    <view class="benefit" wx:for="{{item.benefits}}" wx:for-item="b" wx:key="*this">✓ {{b}}</view>
+  </view>
+  <view class="btn" bindtap="purchase" data-id="{{item.id}}">購入する</view>
+</view>
+
+<view class="muted" style="text-align:center;padding:20rpx;font-size:22rpx;">
+  ※MVPデモ環境では実決済は行われません。「購入する」を押すと即座にVIPが付与されます。
+</view>

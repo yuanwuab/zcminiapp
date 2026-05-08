@@ -1,0 +1,56 @@
+<view wx:if="{{stage === 'idle'}}" class="card">
+  <view class="title">毎日刷題</view>
+  <view class="muted" style="margin:16rpx 0 32rpx">5問・約5分のミニ演習</view>
+  <view class="btn" bindtap="startSession">演習開始</view>
+</view>
+
+<view wx:if="{{stage === 'doing'}}">
+  <view class="progress-bar">
+    <view class="progress-fill" style="width: {{(currentIdx + 1) / questions.length * 100}}%"></view>
+  </view>
+  <view class="card">
+    <view class="muted">第 {{currentIdx + 1}} / {{questions.length}} 問</view>
+    <view class="question-stem">{{currentQuestion.stem}}</view>
+
+    <view
+      class="option {{userAnswers[currentQuestion.id] && userAnswers[currentQuestion.id][0] === item.key ? 'selected' : ''}}"
+      wx:for="{{currentQuestion.options}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="selectOption"
+    >
+      <text class="opt-key">{{item.key}}</text>
+      <text class="opt-content">{{item.content}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="btn outline" bindtap="prevQ" wx:if="{{currentIdx > 0}}">前へ</view>
+    <view class="btn" bindtap="nextQ" wx:if="{{currentIdx < questions.length - 1}}">次へ</view>
+    <view class="btn" bindtap="submitAll" wx:if="{{currentIdx === questions.length - 1}}">提出</view>
+  </view>
+</view>
+
+<view wx:if="{{stage === 'result'}}">
+  <view class="card result-card">
+    <view class="result-score">{{result.score}} / {{result.total}}</view>
+    <view class="muted">正答 {{result.correct}} / 誤答 {{result.wrong}}</view>
+  </view>
+
+  <view
+    class="card result-q {{r.is_correct ? 'correct' : 'wrong'}}"
+    wx:for="{{result.results}}"
+    wx:for-item="r"
+    wx:key="question_id"
+  >
+    <view class="result-q-head">
+      <text>問{{index + 1}}</text>
+      <text wx:if="{{r.is_correct}}" class="tag">正解</text>
+      <text wx:else class="tag warn">誤答</text>
+    </view>
+    <view class="muted" style="margin-top:8rpx">あなたの解答: {{r.user_answer}} / 正答: {{r.correct_answer}}</view>
+    <view class="explanation">{{r.explanation}}</view>
+  </view>
+
+  <view class="btn" bindtap="reset">もう一度</view>
+</view>
